@@ -1,0 +1,15 @@
+MelodyForge starter MIDI dataset
+================================
+
+1. bach-bwv846-wtk1-prelude1.mid
+   J. S. Bach — Well-Tempered Clavier I, Prelude in C, BWV 846.
+   Encoding licence listed as Public Domain.
+2. beethoven-op13-pathetique-2.mid
+   Ludwig van Beethoven — Piano Sonata No. 8, Op. 13, II.
+   Encoding licence listed as Public Domain.
+
+Source index: https://github.com/wustep/jev-playground/tree/main/docs/ref-midi/public
+The source index identifies these MIDI encodings and their individual licences.
+This is a small starter set for testing the training pipeline, not a large,
+stylistically diverse corpus. Add more appropriately licensed MIDI files
+for better generation quality.
