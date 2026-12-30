@@ -6,10 +6,11 @@ MelodyForge is an experimental AI music generation application. A PyTorch LSTM l
 
 - MIDI ingestion and symbolic note preprocessing with `music21`
 - A multi-layer LSTM implemented in PyTorch
-- Configurable training epochs, batch size, and learning rate
+- In-app training studio: upload a collection of MIDI files and train the model
+- Training progress and final loss reporting
 - Temperature-controlled sequence generation
 - MIDI export with adjustable tempo
-- Streamlit interface for MIDI inspection and composition
+- MIDI inspection and composition through Streamlit
 - Unit tests and a GitHub Actions check
 
 ## Run locally
@@ -25,22 +26,28 @@ streamlit run app.py
 
 On Windows, activate the environment with `.venv\\Scripts\\activate`.
 
-## Prepare training data
+## Train through the app
 
-Add MIDI files you own or are licensed to use to `data/midi/`. The project accepts `.mid` and `.midi` files. A varied collection of clean, melodic MIDI files generally produces better results than a handful of unrelated files.
-
-Then train the model:
-
-```bash
-python train.py --data-dir data/midi --epochs 30
-```
+1. Open the **Training studio** tab.
+2. Upload multiple `.mid` or `.midi` files that you own or are licensed to use.
+3. Choose the number of epochs, sequence window, and batch size.
+4. Select **Train LSTM model** and follow the progress display.
+5. Return to **Compose** to generate and download a new MIDI file.
 
 Training creates two local files in `artifacts/`:
 
 - `melody_lstm.pt` — learned LSTM weights
 - `vocab.json` — mapping between symbolic note events and model token IDs
 
-These generated artifacts are intentionally excluded from Git because they can be large and are specific to the training run.
+The uploaded training files are processed in a temporary directory by the app and are not committed to GitHub. Model artifacts are also excluded from Git because they can be large and are specific to the training run. On hosted instances with ephemeral storage, retraining may be required after the app restarts.
+
+## Train from the command line
+
+You can also place MIDI files in `data/midi/` and run:
+
+```bash
+python train.py --data-dir data/midi --epochs 30 --window 32 --batch-size 64
+```
 
 ## Generate a melody
 
