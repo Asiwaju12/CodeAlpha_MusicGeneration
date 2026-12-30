@@ -6,8 +6,8 @@ MelodyForge is an experimental AI music generation application. A PyTorch LSTM l
 
 - MIDI ingestion and symbolic note preprocessing with `music21`
 - A multi-layer LSTM implemented in PyTorch
-- In-app training studio: upload a collection of MIDI files and train the model
-- Training progress and final loss reporting
+- In-app training studio with support for individual MIDI files and ZIP collections
+- Training progress, training-window count, and final loss reporting
 - Temperature-controlled sequence generation
 - MIDI export with adjustable tempo
 - MIDI inspection and composition through Streamlit
@@ -26,20 +26,31 @@ streamlit run app.py
 
 On Windows, activate the environment with `.venv\\Scripts\\activate`.
 
+## Deploy with Streamlit Community Cloud
+
+1. Sign in to [Streamlit Community Cloud](https://share.streamlit.io/) with GitHub.
+2. Create an app using this repository.
+3. Select the `main` branch and set the main file path to `app.py`.
+4. Deploy the app. Streamlit installs the packages listed in `requirements.txt`.
+
 ## Train through the app
 
 1. Open the **Training studio** tab.
-2. Upload multiple `.mid` or `.midi` files that you own or are licensed to use.
+2. Upload one or more `.mid` or `.midi` files, or a ZIP archive containing MIDI files.
 3. Choose the number of epochs, sequence window, and batch size.
 4. Select **Train LSTM model** and follow the progress display.
 5. Return to **Compose** to generate and download a new MIDI file.
+
+ZIP archives are scanned for MIDI files. Non-MIDI files and oversized MIDI entries are skipped. Uploaded training files are extracted into a temporary directory and are not committed to GitHub.
+
+A verified starter run using two MIDI files produced 2,136 training windows and a final training loss of 0.2547. This is an example run, not a benchmark of musical quality; output quality depends on the amount and diversity of the training data.
 
 Training creates two local files in `artifacts/`:
 
 - `melody_lstm.pt` — learned LSTM weights
 - `vocab.json` — mapping between symbolic note events and model token IDs
 
-The uploaded training files are processed in a temporary directory by the app and are not committed to GitHub. Model artifacts are also excluded from Git because they can be large and are specific to the training run. On hosted instances with ephemeral storage, retraining may be required after the app restarts.
+Model artifacts are excluded from Git because they can be large and specific to a training run. Hosted instances may use ephemeral storage, so the model may need to be trained again after an app restart or redeployment.
 
 ## Train from the command line
 
