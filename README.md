@@ -1,45 +1,78 @@
 # MelodyForge
 
-MelodyForge is an experimental AI music generation project built around a recurrent neural network. It learns patterns from MIDI note sequences and uses an LSTM to compose new musical phrases.
+MelodyForge is an experimental AI music generation application. A PyTorch LSTM learns patterns from symbolic MIDI note sequences and generates new phrases that can be exported as standard MIDI files.
 
-## What it includes
+## Features
 
-- MIDI parsing and note-sequence preprocessing with `music21`
-- An LSTM model implemented with PyTorch
-- Training on a folder of MIDI files
-- Temperature-controlled melody generation
-- MIDI export for playback in a DAW or MIDI player
-- A lightweight Streamlit interface for uploading MIDI files and generating compositions
+- MIDI ingestion and symbolic note preprocessing with `music21`
+- A multi-layer LSTM implemented in PyTorch
+- Configurable training epochs, batch size, and learning rate
+- Temperature-controlled sequence generation
+- MIDI export with adjustable tempo
+- Streamlit interface for MIDI inspection and composition
+- Unit tests and a GitHub Actions check
 
-## Getting started
+## Run locally
 
 Python 3.10 or newer is recommended.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 streamlit run app.py
 ```
 
 On Windows, activate the environment with `.venv\\Scripts\\activate`.
 
-## Train the model
+## Prepare training data
 
-Place legally obtained MIDI files in `data/midi/`, then run:
+Add MIDI files you own or are licensed to use to `data/midi/`. The project accepts `.mid` and `.midi` files. A varied collection of clean, melodic MIDI files generally produces better results than a handful of unrelated files.
+
+Then train the model:
 
 ```bash
 python train.py --data-dir data/midi --epochs 30
 ```
 
-The trained weights and vocabulary are saved in `artifacts/`. Training is optional for exploring the interface; generation becomes model-driven after a checkpoint has been trained.
+Training creates two local files in `artifacts/`:
 
-## Generate from the command line
+- `melody_lstm.pt` — learned LSTM weights
+- `vocab.json` — mapping between symbolic note events and model token IDs
+
+These generated artifacts are intentionally excluded from Git because they can be large and are specific to the training run.
+
+## Generate a melody
+
+After training:
 
 ```bash
-python generate.py --checkpoint artifacts/melody_lstm.pt --vocab artifacts/vocab.json --output generated/melody.mid --seed "C4,D4,E4,G4"
+python generate.py --checkpoint artifacts/melody_lstm.pt --vocab artifacts/vocab.json --output generated/melody.mid --seed "C4,D4,E4,G4" --length 96 --temperature 0.9 --bpm 110
 ```
 
-## Notes
+The seed is optional. Seed notes are used only when they exist in the trained vocabulary. Lower temperature makes sampling more conservative; higher temperature increases variation.
 
-This is a learning project, not a production music service. The quality of generated music depends on the size, consistency, and musical variety of the MIDI training collection. Only use MIDI files you have permission to use.
+## Run tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+## Project structure
+
+```text
+MelodyForge/
+├── app.py
+├── model.py
+├── music_data.py
+├── train.py
+├── generate.py
+├── tests/
+├── data/midi/
+├── artifacts/       # created locally during training
+└── generated/       # exported MIDI files
+```
+
+## Limitations
+
+This is a learning project for symbolic, primarily monophonic melody generation. It does not synthesize audio or generate full orchestral arrangements. The generated MIDI can be opened in a DAW or MIDI player and played with an instrument sound library. Output quality depends on the training data and model configuration.
