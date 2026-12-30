@@ -1,6 +1,8 @@
 """Streamlit interface for training and composing MIDI melodies."""
 from pathlib import Path
 import tempfile
+import zipfile
+from io import BytesIO
 
 import streamlit as st
 
@@ -73,10 +75,10 @@ with studio:
     st.write("Add MIDI examples you own or are licensed to use. MelodyForge learns note and duration patterns from these files.")
     training_files = st.file_uploader(
         "Training MIDI collection",
-        type=["mid", "midi"],
+        type=["mid", "midi", "zip"],
         accept_multiple_files=True,
         key="training_midis",
-        help="Select several MIDI files. Files are processed in this app session and are not committed to GitHub."
+        help="Select MIDI files or a ZIP containing MIDI files. Uploaded files are processed in this app session and are not committed to GitHub."
     )
     col_a, col_b, col_c = st.columns(3)
     with col_a:
@@ -96,9 +98,31 @@ with studio:
             with tempfile.TemporaryDirectory(prefix="melodyforge-") as temp_dir:
                 data_dir = Path(temp_dir) / "midi"
                 data_dir.mkdir()
-                for index, item in enumerate(training_files):
-                    safe_name = Path(item.name).name
-                    (data_dir / f"{index}_{safe_name}").write_bytes(item.getvalue())
+                midi_count = 0
+                for item in training_files:
+                    payload = item.getvalue()
+                    if Path(item.name).suffix.lower() == ".zip":
+                        try:
+                            with zipfile.ZipFile(BytesIO(payload)) as archive:
+                                for member in archive.infolist():
+                                    member_path = Path(member.filename)
+                                    if member.is_dir() or member_path.suffix.lower() not in {".mid", ".midi"}:
+                                        continue
+                                    if member.file_size > 25 * 1024 * 1024:
+                                        continue
+                                    extracted = archive.read(member)
+                                    safe_name = member_path.name
+                                    (data_dir / f"{midi_count}_{safe_name}").write_bytes(extracted)
+                                    midi_count += 1
+                        except zipfile.BadZipFile as exc:
+                            raise ValueError(f"{item.name} is not a valid ZIP archive.") from exc
+                    elif Path(item.name).suffix.lower() in {".mid", ".midi"}:
+                        safe_name = Path(item.name).name
+                        (data_dir / f"{midi_count}_{safe_name}").write_bytes(payload)
+                        midi_count += 1
+
+                if midi_count == 0:
+                    raise ValueError("No MIDI files were found. Upload .mid/.midi files or a ZIP containing them.")
 
                 def report_progress(epoch, total, loss):
                     progress.progress(epoch / total)
